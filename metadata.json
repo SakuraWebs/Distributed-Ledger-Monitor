@@ -1,0 +1,6 @@
+{
+  "name": "Distributed Ledger Monitor",
+  "description": "A high-performance distributed ledger monitoring dashboard with real-time swarm visualization and audit trails.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

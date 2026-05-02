@@ -1,0 +1,35 @@
+{
+  "entities": {
+    "AuditEntry": {
+      "title": "Audit Entry",
+      "description": "A record of a system event or transaction in the ledger.",
+      "type": "object",
+      "properties": {
+        "msg": {
+          "type": "string",
+          "description": "The description of the event."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of the event."
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Firestore server timestamp."
+        },
+        "isValid": {
+          "type": "boolean",
+          "description": "Whether the transaction was verified."
+        }
+      },
+      "required": ["msg", "timestamp", "isValid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "audit/{entryId}": {
+      "schema": "AuditEntry",
+      "description": "Global log of ledger events."
+    }
+  }
+}

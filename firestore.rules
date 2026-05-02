@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Audit Entries
+    match /audit/{entryId} {
+      function isValidAuditEntry(data) {
+        return data.keys().hasAll(['msg', 'timestamp', 'isValid', 'createdAt']) 
+          && data.keys().size() == 4
+          && data.msg is string && data.msg.size() <= 500
+          && data.timestamp is string && data.timestamp.size() <= 64
+          && data.isValid is bool
+          && data.createdAt == request.time;
+      }
+
+      // Publicly readable for the monitor, anyone can view the ledger
+      allow list: if true;
+      allow get: if true;
+
+      // Only authenticated users (or anyone if we want to simulate public contributions)
+      // For this app, let's allow public writing to simulate "incoming transactions" 
+      // but strictly validated.
+      allow create: if isValidId(entryId) && isValidAuditEntry(incoming());
+      
+      // Entries are immutable
+      allow update, delete: if false;
+    }
+  }
+}
